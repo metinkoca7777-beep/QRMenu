@@ -1,0 +1,17 @@
+node_modules
+.npm
+.pnp
+.pnp.js
+.next
+out
+coverage
+.env
+.env.local
+.env.production
+.prisma
+storage
+.DS_Store
+dist
+build
+**/tmp
+**/.turbo

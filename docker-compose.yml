@@ -1,0 +1,37 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: qmenu
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+  redis:
+    image: redis:7
+    ports:
+      - '6379:6379'
+  backend:
+    build: ./apps/backend
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/qmenu
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: supersecret
+    ports:
+      - '4000:4000'
+    depends_on:
+      - postgres
+      - redis
+  frontend:
+    build: ./apps/frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://backend:4000/api
+    ports:
+      - '3000:3000'
+    depends_on:
+      - backend
+volumes:
+  postgres_data:
