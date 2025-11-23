@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Restaurant {
+  id         String      @id @default(cuid())
+  name       String
+  logo       String?
+  cover      String?
+  address    String?
+  phone      String?
+  timezone   String?
+  languages  String[]
+  categories Category[]
+}
+
+model Category {
+  id           String    @id @default(cuid())
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+  restaurantId String
+  name         String
+  order        Int
+  products     Product[]
+}
+
+model Product {
+  id           String    @id @default(cuid())
+  category     Category  @relation(fields: [categoryId], references: [id])
+  categoryId   String
+  name         String
+  desc         String?
+  price        Float
+  images       String[]
+  tags         String[]
+  allergens    String[]
+  ingredients  String[]
+  reviews      Review[]
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  product   Product  @relation(fields: [productId], references: [id])
+  productId String
+  rating    Int
+  comment   String?
+  photos    String[]
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id      String   @id @default(cuid())
+  email   String?  @unique
+  phone   String?  @unique
+  xp      Int      @default(0)
+  tier    String   @default("Silver")
+  rewards String[]
+  spins   SpinReward[]
+}
+
+model SpinReward {
+  id      String   @id @default(cuid())
+  user    User?    @relation(fields: [userId], references: [id])
+  userId  String?
+  type    String
+  value   String?
+  code    String?
+  createdAt DateTime @default(now())
+}
